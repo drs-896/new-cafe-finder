@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Cafe Finder (Free with OSM)</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            font-family: Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+<div id="info">Finding nearby cafes...</div>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    // Initialize the map once we get location
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            const map = L.map('map').setView([lat, lng], 15);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+            }).addTo(map);
+
+            // Add marker for user location
+            L.marker([lat, lng]).addTo(map)
+                .bindPopup("You are here.")
+                .openPopup();
+
+            document.getElementById('info').textContent = "Nearby cafes:";
+
+            // Sample cafes data around the user
+            const cafes = [
+                {name: "Cafe Mocha", lat: lat + 0.001, lng: lng + 0.0015},
+                {name: "Brew House", lat: lat - 0.0012, lng: lng - 0.001},
+                {name: "The Coffee Spot", lat: lat + 0.0005, lng: lng - 0.0015},
+                {name: "Latte Lounge", lat: lat - 0.0015, lng: lng + 0.001},
+            ];
+
+            cafes.forEach(cafe => {
+                L.marker([cafe.lat, cafe.lng]).addTo(map)
+                    .bindPopup(`<b>${cafe.name}</b>`);
+            });
+
+        }, () => {
+            alert("Geolocation permission denied.");
+        });
+    } else {
+        alert("Geolocation not supported.");
+    }
+</script>
+
+</body>
+</html>
